@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangla Task Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #f7f7fc; color: #333; padding-bottom: 80px; -webkit-tap-highlight-color: transparent; }
+
+        .header-card {
+            background: linear-gradient(135deg, #7b1fa2, #e91e63, #ff5722);
+            color: #fff; padding: 25px 20px; border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px; position: relative;
+        }
+        .user-avatar {
+            position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.25);
+            width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-weight: bold; font-size: 16px; border: 1px solid rgba(255,255,255,0.4);
+        }
+        .sub-text { font-size: 12px; opacity: 0.9; }
+        .balance-amount { font-size: 34px; font-weight: bold; margin: 4px 0; }
+        .total-earned-text { font-size: 12px; opacity: 0.85; }
+
+        .container { padding: 16px; }
+        .page { display: none; }
+        .page.active { display: block !important; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .card-btn {
+            background: #fff; border-radius: 16px; padding: 15px; display: flex;
+            align-items: center; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); cursor: pointer;
+        }
+        .icon-box {
+            width: 40px; height: 40px; border-radius: 12px; display: flex;
+            align-items: center; justify-content: center; color: #fff; font-size: 18px;
+        }
+        .bg-purple { background: #8e24aa; } .bg-coral { background: #ff5722; }
+
+        .progress-card {
+            background: linear-gradient(135deg, #7b1fa2, #e91e63); color: #fff;
+            border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(123, 31, 162, 0.2);
+        }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .progress-bar-bg { background: rgba(255,255,255,0.3); height: 8px; border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+        .progress-bar-fill { background: #fff; height: 100%; width: 0%; transition: width 0.3s; }
+        .progress-footer { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.9; }
+
+        .stat-card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .stat-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .stat-num { font-size: 22px; font-weight: bold; margin-bottom: 2px; }
+        .stat-label { font-size: 12px; color: #777; }
+
+        .video-box {
+            background: #fff; border-radius: 16px; padding: 20px; text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03); margin-bottom: 16px;
+        }
+        .btn-watch {
+            background: linear-gradient(135deg, #ab47bc, #ce93d8); color: #fff; border: none;
+            width: 100%; padding: 12px; border-radius: 25px; font-size: 16px; font-weight: bold;
+            cursor: pointer; margin-top: 12px; box-shadow: 0 4px 10px rgba(171, 71, 188, 0.3);
+        }
+
+        .task-card {
+            background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
+            display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .task-left { display: flex; align-items: center; gap: 12px; }
+        .task-icon-circle { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .btn-join {
+            background: #f3e5f5; color: #7b1fa2; border: none; padding: 8px 18px;
+            border-radius: 20px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px;
+        }
+
+        .menu-item {
+            background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            cursor: pointer; text-decoration: none; color: #333;
+        }
+        .menu-left { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
+        .menu-left i { font-size: 18px; color: #7b1fa2; width: 25px; text-align: center; }
+
+        .nav-bar {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; display: flex;
+            justify-content: space-around; padding: 10px 0; border-top: 1px solid #eee; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+        .nav-item { text-align: center; color: #888; font-size: 11px; cursor: pointer; flex: 1; }
+        .nav-item i { font-size: 18px; display: block; margin-bottom: 2px; }
+        .nav-item.active { color: #7b1fa2; font-weight: bold; }
+
+        input, select { width: 100%; padding: 12px; margin: 6px 0 12px; border: 1px solid #ddd; border-radius: 10px; outline: none; }
+        .btn-submit { width: 100%; background: linear-gradient(135deg, #7b1fa2, #e91e63); color: #fff; border: none; padding: 12px; border-radius: 25px; font-size: 16px; font-weight: bold; cursor: pointer; }
+
+        .phone-group { display: flex; gap: 8px; align-items: center; }
+        .phone-group select { flex: 1.2; margin: 6px 0 12px; }
+        .phone-group input { flex: 2.8; }
+
+        .pass-rules { font-size: 11px; margin-bottom: 12px; background: #fdfdfd; padding: 8px; border-radius: 8px; border: 1px solid #eee; }
+        .pass-rules div { margin-bottom: 3px; }
+
+        .withdraw-history-item { background: #fff; padding: 12px 15px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); border-left: 4px solid #7b1fa2; }
+        .status-pending { color: #f59e0b; font-weight: bold; }
+        .status-approved { color: #10b981; font-weight: bold; }
+        .status-rejected { color: #ef4444; font-weight: bold; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content { background: #fff; width: 100%; max-width: 400px; padding: 25px; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="header-card">
+        <div class="user-avatar" id="avatar-initial">G</div>
+        <div class="sub-text" id="welcome-text">Welcome, Guest 👋</div>
+        <h2 style="font-size: 18px; font-weight: 600;" id="profile-name">Not Logged In</h2>
+        <div class="sub-text" style="margin-top: 10px;">TOTAL BALANCE</div>
+        <div class="balance-amount">৳ <span id="balance">0.00</span></div>
+        <div class="total-earned-text">📈 Total earned: ৳ <span id="total-earned">0.00</span></div>
+    </div>
+
+    <div class="container">
+
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="grid-2">
+                <div class="card-btn" onclick="switchTab('withdraw')">
+                    <div class="icon-box bg-purple"><i class="fas fa-wallet"></i></div>
+                    <div>
+                        <h4 style="font-size: 14px;">Withdraw</h4>
+                        <span style="font-size: 11px; color:#888;">Cash out</span>
+                    </div>
+                </div>
+                <div class="card-btn" onclick="switchTab('refer')">
+                    <div class="icon-box bg-coral"><i class="fas fa-user-plus"></i></div>
+                    <div>
+                        <h4 style="font-size: 14px;">Refer</h4>
+                        <span style="font-size: 11px; color:#888;">৳ 50.00 / friend</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-card">
+                <div class="progress-header">
+                    <div>
+                        <h4 style="font-size: 15px;">Daily Tasks</h4>
+                        <p style="font-size: 12px; opacity: 0.9;" id="progress-status">🎉 0 of 10 Completed</p>
+                    </div>
+                    <button style="background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer;" onclick="switchTab('earn')">View &rarr;</button>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="progress-footer">
+                    <span id="completed-count">0 completed</span>
+                    <span id="completed-percent">0%</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #f3e5f5; color: #7b1fa2;"><i class="fas fa-user-friends"></i></div>
+                    <div class="stat-num" id="total-referrals">0</div>
+                    <div class="stat-label">Total Referrals</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fce4ec; color: #e91e63;"><i class="fas fa-trophy"></i></div>
+                    <div class="stat-num">৳ <span id="stat-total-earned">0.00</span></div>
+                    <div class="stat-label">Total Earned</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EARN PAGE -->
+        <div id="earn" class="page">
+            <div class="video-box">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 8px;">
+                    <span>Daily Video Ads</span>
+                    <span style="color: #7b1fa2;">Today's reward: ৳ 10.00 / ad</span>
+                </div>
+                <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Daily Progress: <b id="video-count">0/10 watched</b></p>
+                <button class="btn-watch" id="btnWatchVideo" onclick="watchVideoAd()"><i class="fas fa-play-circle"></i> Watch Video</button>
+            </div>
+
+            <h3 style="margin: 15px 0 10px; font-size: 15px;">Social Tasks</h3>
+            
+            <div class="task-card">
+                <div class="task-left">
+                    <div class="task-icon-circle" style="background: #e1f5fe; color: #0088cc;"><i class="fab fa-telegram-plane"></i></div>
+                    <div>
+                        <h4 style="font-size: 14px;" id="tgTitle">পেমেন্ট প্রুফ চ্যানেল</h4>
+                        <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="tgReward">+৳ 20.00</span>
+                    </div>
+                </div>
+                <button class="btn-join" onclick="completeTask('telegram', 20)">Join <i class="fas fa-external-link-alt"></i></button>
+            </div>
+
+            <div class="task-card">
+                <div class="task-left">
+                    <div class="task-icon-circle" style="background: #ffebee; color: #d32f2f;"><i class="fab fa-youtube"></i></div>
+                    <div>
+                        <h4 style="font-size: 14px;" id="ytTitle">ইউটিউব চ্যানেল সাবস্ক্রাইব</h4>
+                        <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="ytReward">+৳ 15.00</span>
+                    </div>
+                </div>
+                <button class="btn-join" onclick="completeTask('youtube', 15)">Visit <i class="fas fa-external-link-alt"></i></button>
+            </div>
+
+            <div class="task-card">
+                <div class="task-left">
+                    <div class="task-icon-circle" style="background: #e8eaf6; color: #3f51b5;"><i class="fab fa-facebook-f"></i></div>
+                    <div>
+                        <h4 style="font-size: 14px;" id="fbTitle">ফেসবুক পেজ লাইক টাস্ক</h4>
+                        <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="fbReward">+৳ 10.00</span>
+                    </div>
+                </div>
+                <button class="btn-join" onclick="completeTask('facebook', 10)">Follow <i class="fas fa-external-link-alt"></i></button>
+            </div>
+        </div>
+
+        <!-- REFER PAGE -->
+        <div id="refer" class="page">
+            <div style="background: #fff; border-radius: 16px; padding: 20px; text-align: center;">
+                <i class="fas fa-users" style="font-size: 40px; color: #7b1fa2; margin-bottom: 10px;"></i>
+                <h3>Invite & Earn</h3>
+                <p style="font-size: 12px; color: #666; margin: 8px 0 15px;">Get ৳ 50.00 for every friend who joins</p>
+                <input type="text" id="ref-link" value="Please login first" readonly>
+                <button class="btn-submit" onclick="copyReferralLink()">Copy Link</button>
+            </div>
+        </div>
+
+        <!-- WITHDRAW PAGE -->
+        <div id="withdraw" class="page">
+            <div style="background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 20px;">
+                <h3>Request Payout</h3>
+                <p style="font-size: 12px; color: #888; margin-bottom: 15px;">টাকা আপনার রেজিস্টার্ড নম্বরে পাঠানো হবে (ন্যূনতম ১০০ টাকা)।</p>
+                
+                <label style="font-size: 12px; font-weight: bold;">পেমেন্ট মেথড সিলেক্ট করুন</label>
+                <select id="withdrawMethod">
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                </select>
+
+                <label style="font-size: 12px; font-weight: bold;">উইথড্র অ্যামাউন্ট (৳)</label>
+                <input type="number" id="withdrawAmount" placeholder="100">
+                
+                <button class="btn-submit" id="btnWithdraw" onclick="requestWithdraw()">Request Payout</button>
+            </div>
+
+            <!-- Withdraw History Section -->
+            <div style="background: #fff; border-radius: 16px; padding: 20px;">
+                <h3 style="font-size: 15px; margin-bottom: 12px;"><i class="fas fa-history"></i> উইথড্র হিস্টরি</h3>
+                <div id="withdrawHistoryList" style="font-size: 12px; color: #666;">কোনো উইথড্র রিকোয়েস্ট নেই।</div>
+            </div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div id="profile" class="page">
+            <div style="background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 12px; text-align: center;">
+                <div id="logged-out-view">
+                    <i class="fas fa-user-circle" style="font-size: 50px; color: #7b1fa2; margin-bottom: 8px;"></i>
+                    <h3 style="font-size: 16px; margin-bottom: 5px;">আপনি লগইন করেননি</h3>
+                    <p style="font-size: 12px; color: #777; margin-bottom: 12px;">কাজ শুরু করতে এবং পেমেন্ট নিতে অ্যাকাউন্ট তৈরি বা লগইন করুন।</p>
+                    <button class="btn-submit" style="padding: 10px; font-size: 14px;" onclick="openLoginModal()">Login / Register</button>
+                </div>
+                <div id="logged-in-view" style="display: none;">
+                    <h3 style="color: #7b1fa2;" id="profile-display-name">User Name</h3>
+                    <p style="font-size: 12px; color: #777;" id="profile-display-email">email@gmail.com</p>
+                    <p style="font-size: 12px; color: #777;" id="profile-display-number">Number: --</p>
+                    <span style="display:inline-block; margin-top:8px; font-size:11px; background:#e8f5e9; color:#2e7d32; padding:3px 10px; border-radius:10px; font-weight:bold;">Active Account</span>
+                    <br><br>
+                    <button style="background: #ff5252; color: #fff; border: none; padding: 6px 15px; border-radius: 15px; font-size: 12px; cursor: pointer;" onclick="logoutUser()">Logout</button>
+                </div>
+            </div>
+
+            <div class="menu-item" onclick="openLanguageModal()">
+                <div class="menu-left"><i class="fas fa-globe"></i> Language (ভাষা)</div>
+                <i class="fas fa-chevron-right" style="color: #aaa; font-size: 12px;"></i>
+            </div>
+
+            <div class="menu-item" onclick="openSettingsModal()">
+                <div class="menu-left"><i class="fas fa-cog"></i> Settings</div>
+                <i class="fas fa-chevron-right" style="color: #aaa; font-size: 12px;"></i>
+            </div>
+
+            <a href="https://t.me/your_support_telegram" target="_blank" class="menu-item">
+                <div class="menu-left"><i class="fas fa-headset"></i> Help Center (Telegram Support)</div>
+                <i class="fas fa-chevron-right" style="color: #aaa; font-size: 12px;"></i>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">Login to Your Account</h3>
+            <label style="font-size: 12px; font-weight: bold;">আপনার জিমেইল (Gmail)</label>
+            <input type="email" id="loginEmail" placeholder="example@gmail.com">
+            <label style="font-size: 12px; font-weight: bold;">পাসওয়ার্ড</label>
+            <input type="password" id="loginPass" placeholder="আপনার পাসওয়ার্ড দিন">
+            <button class="btn-submit" id="btnLogin" onclick="loginAccount()">Login</button>
+            <p style="text-align: center; font-size: 12px; color: #7b1fa2; margin-top: 15px; cursor: pointer; font-weight: bold;" onclick="switchToRegister()">নতুন অ্যাকাউন্ট তৈরি করতে চান? রেজিস্টার করুন</p>
+            <p style="text-align: center; font-size: 12px; color: #888; margin-top: 10px; cursor: pointer;" onclick="closeLoginModal()">Cancel</p>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">Create New Account</h3>
+            <label style="font-size: 12px; font-weight: bold;">আপনার জিমেইল (Gmail)</label>
+            <input type="email" id="regEmail" placeholder="example@gmail.com">
+            <label style="font-size: 12px; font-weight: bold;">কান্ট্রি ও বিকাশ/নগদ নম্বর</label>
+            <div class="phone-group">
+                <select id="countrySelect">
+                    <option value="+880" selected>🇧🇩 +880 (Bangladesh)</option>
+                    <option value="+91">🇮🇳 +91 (India)</option>
+                    <option value="+1">🇺🇸 +1 (USA)</option>
+                </select>
+                <input type="number" id="regPhone" placeholder="1XXXXXXXXX">
+            </div>
+            <label style="font-size: 12px; font-weight: bold;">পাসওয়ার্ড দিন</label>
+            <input type="password" id="regPass" placeholder="Password">
+
+            <div class="pass-rules">
+                <div id="rule-len">❌ কমপক্ষে ৮ অক্ষরের হতে হবে</div>
+                <div id="rule-upper">❌ কমপক্ষে একটি বড় হাতের অক্ষর (A-Z)</div>
+                <div id="rule-lower">❌ কমপক্ষে একটি ছোট হাতের অক্ষর (a-z)</div>
+                <div id="rule-num">❌ কমপক্ষে একটি সংখ্যা (0-9)</div>
+                <div id="rule-special">❌ কমপক্ষে একটি স্পেশাল ক্যারেক্টার (@#$%)</div>
+            </div>
+
+            <label style="font-size: 12px; font-weight: bold;">পাসওয়ার্ড কনফার্ম করুন</label>
+            <input type="password" id="regConfirmPass" placeholder="Re-enter Password">
+            <button class="btn-submit" id="btnRegister" onclick="registerAccount()">Register Account</button>
+            <p style="text-align: center; font-size: 12px; color: #7b1fa2; margin-top: 10px; cursor: pointer; font-weight: bold;" onclick="switchToLogin()">আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন</p>
+        </div>
+    </div>
+
+    <div class="modal" id="langModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">Select Language</h3>
+            <div class="menu-item" onclick="setLanguage('বাংলা')"><div class="menu-left">🇧🇩 বাংলা (Bangla)</div></div>
+            <div class="menu-item" onclick="setLanguage('English')"><div class="menu-left">🇬🇧 English</div></div>
+            <p style="text-align: center; font-size: 12px; color: #888; margin-top: 10px; cursor: pointer;" onclick="closeLanguageModal()">Close</p>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">App Settings</h3>
+            <p style="font-size: 13px; margin-bottom: 10px; color: #555;">Notifications: Enabled</p>
+            <p style="font-size: 13px; margin-bottom: 15px; color: #555;">App Version: v2.3.0</p>
+            <button class="btn-submit" onclick="closeSettingsModal()">Save & Close</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="switchTab('home')"><i class="fas fa-home"></i>Home</div>
+        <div class="nav-item" onclick="switchTab('earn')"><i class="fas fa-tasks"></i>Earn</div>
+        <div class="nav-item" onclick="switchTab('refer')"><i class="fas fa-user-friends"></i>Refer</div>
+        <div class="nav-item" onclick="switchTab('withdraw')"><i class="fas fa-wallet"></i>Withdraw</div>
+        <div class="nav-item" onclick="switchTab('profile')"><i class="fas fa-user"></i>Profile</div>
+    </div>
+
+    <!-- All JavaScript Code combined in global scope to ensure buttons work -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+        import { getDatabase, ref, set, get, child, update, onValue, push } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyArMCg3_R_6Edy9c9uSPOYGLv7aXjGEBmk",
+            authDomain: "earnzone-ce3f1.firebaseapp.com",
+            databaseURL: "https://earnzone-ce3f1-default-rtdb.firebaseio.com",
+            projectId: "earnzone-ce3f1",
+            storageBucket: "earnzone-ce3f1.firebasestorage.app",
+            messagingSenderId: "722733804671",
+            appId: "1:722733804671:web:8ec9897167e098f7ae634a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let currentUser = null;
+        let userData = { balance: 0, totalEarned: 0, completedTasks: 0, phone: "", lastVideoTime: 0 };
+        let appSettings = {};
+
+        // Global Navigation Function Assigned to Window
+        window.switchTab = function(tabId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            const targetPage = document.getElementById(tabId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            const navIndex = ['home', 'earn', 'refer', 'withdraw', 'profile'].indexOf(tabId);
+            if(navIndex !== -1 && navItems[navIndex]) {
+                navItems[navIndex].classList.add('active');
+            }
+            window.scrollTo(0, 0);
+        };
+
+        // Modal Controls
+        window.openLoginModal = () => document.getElementById('loginModal').style.display = 'flex';
+        window.closeLoginModal = () => document.getElementById('loginModal').style.display = 'none';
+        window.switchToRegister = () => {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('registerModal').style.display = 'flex';
+        };
+        window.switchToLogin = () => {
+            document.getElementById('registerModal').style.display = 'none';
+            document.getElementById('loginModal').style.display = 'flex';
+        };
+        window.openLanguageModal = () => document.getElementById('langModal').style.display = 'flex';
+        window.closeLanguageModal = () => document.getElementById('langModal').style.display = 'none';
+        window.setLanguage = (l) => { alert("Language: " + l); window.closeLanguageModal(); };
+        window.openSettingsModal = () => document.getElementById('settingsModal').style.display = 'flex';
+        window.closeSettingsModal = () => document.getElementById('settingsModal').style.display = 'none';
+
+        // Password Validation Rules Real-time UI
+        const regPassInput = document.getElementById('regPass');
+        if(regPassInput) {
+            regPassInput.addEventListener('input', function() {
+                let p = this.value;
+                document.getElementById('rule-len').innerHTML = (p.length >= 8 ? "✔️" : "❌") + " কমপক্ষে ৮ অক্ষরের হতে হবে";
+                document.getElementById('rule-upper').innerHTML = (/[A-Z]/.test(p) ? "✔️" : "❌") + " কমপক্ষে একটি বড় হাতের অক্ষর (A-Z)";
+                document.getElementById('rule-lower').innerHTML = (/[a-z]/.test(p) ? "✔️" : "❌") + " কমপক্ষে একটি ছোট হাতের অক্ষর (a-z)";
+                document.getElementById('rule-num').innerHTML = (/[0-9]/.test(p) ? "✔️" : "❌") + " কমপক্ষে একটি সংখ্যা (0-9)";
+                document.getElementById('rule-special').innerHTML = (/[\@\#\$\%]/.test(p) ? "✔️" : "❌") + " কমপক্ষে একটি স্পেশাল ক্যারেক্টার (@#$%)";
+            });
+        }
+
+        // App Settings Listener
+        onValue(ref(db, 'app_settings'), (snap) => {
+            appSettings = snap.val() || {};
+            if(appSettings.tgTitle) document.getElementById('tgTitle').innerText = appSettings.tgTitle;
+            if(appSettings.tgReward) document.getElementById('tgReward').innerText = `+৳ ${appSettings.tgReward}`;
+            if(appSettings.ytTitle) document.getElementById('ytTitle').innerText = appSettings.ytTitle;
+            if(appSettings.ytReward) document.getElementById('ytReward').innerText = `+৳ ${appSettings.ytReward}`;
+            if(appSettings.fbTitle) document.getElementById('fbTitle').innerText = appSettings.fbTitle;
+            if(appSettings.fbReward) document.getElementById('fbReward').innerText = `+৳ ${appSettings.fbReward}`;
+        });
+
+        window.registerAccount = async function() {
+            let email = document.getElementById('regEmail').value.trim();
+            let country = document.getElementById('countrySelect').value;
+            let phone = document.getElementById('regPhone').value.trim();
+            let pass = document.getElementById('regPass').value;
+            let confirmPass = document.getElementById('regConfirmPass').value;
+
+            if(!email || !phone || !pass) return alert("সব তথ্য পূরণ করুন!");
+            if(pass !== confirmPass) return alert("পাসওয়ার্ড দুটি মেলেনি!");
+            if(phone.length < 9) return alert("সঠিক মোবাইল নম্বর দিন!");
+
+            let btn = document.getElementById('btnRegister');
+            btn.innerText = "Please wait...";
+            btn.disabled = true;
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                const user = userCredential.user;
+                
+                let urlParams = new URLSearchParams(window.location.search);
+                let refParam = urlParams.get('ref') || '';
+
+                await set(ref(db, 'users/' + user.uid), {
+                    email: email,
+                    phone: country + phone,
+                    balance: 0.00,
+                    totalEarned: 0.00,
+                    completedTasks: 0,
+                    lastVideoTime: 0,
+                    referredBy: refParam
+                });
+
+                alert("রেজিস্ট্রেশন সফল হয়েছে!");
+                document.getElementById('registerModal').style.display = 'none';
+            } catch (error) {
+                alert("ত্রুটি: " + error.message);
+            } finally {
+                btn.innerText = "Register Account";
+                btn.disabled = false;
+            }
+        };
+
+        window.loginAccount = async function() {
+            let email = document.getElementById('loginEmail').value.trim();
+            let pass = document.getElementById('loginPass').value;
+
+            if(!email || !pass) return alert("ইমেইল ও পাসওয়ার্ড দিন!");
+
+            let btn = document.getElementById('btnLogin');
+            btn.innerText = "Logging in...";
+            btn.disabled = true;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                alert("লগইন সফল হয়েছে!");
+                window.closeLoginModal();
+            } catch (error) {
+                alert("লগইন ব্যর্থ: " + error.message);
+            } finally {
+                btn.innerText = "Login";
+                btn.disabled = false;
+            }
+        };
+
+        window.logoutUser = () => signOut(auth);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                
+                onValue(ref(db, `users/${user.uid}`), (snapshot) => {
+                    if (snapshot.exists()) {
+                        userData = snapshot.val();
+                        updateUI();
+                    }
+                });
+
+                let username = user.email.split('@')[0];
+                document.getElementById('profile-name').innerText = username;
+                document.getElementById('welcome-text').innerText = "Welcome, " + username + " 👋";
+                document.getElementById('profile-display-name').innerText = username;
+                document.getElementById('profile-display-email').innerText = user.email;
+                document.getElementById('profile-display-number').innerText = "Number: " + (userData.phone || "--");
+                document.getElementById('avatar-initial').innerText = username.charAt(0).toUpperCase();
+                document.getElementById('ref-link').value = window.location.origin + window.location.pathname + "?ref=" + user.uid;
+
+                document.getElementById('logged-out-view').style.display = 'none';
+                document.getElementById('logged-in-view').style.display = 'block';
+
+                loadWithdrawHistory(user.uid);
+            } else {
+                currentUser = null;
+                userData = { balance: 0, totalEarned: 0, completedTasks: 0, phone: "", lastVideoTime: 0 };
+                updateUI();
+                document.getElementById('logged-in-view').style.display = 'none';
+                document.getElementById('logged-out-view').style.display = 'block';
+                document.getElementById('withdrawHistoryList').innerHTML = 'লগইন করার পর উইথড্র হিস্টরি দেখতে পাবেন।';
+            }
+        });
+
+        function updateUI() {
+            document.getElementById('balance').innerText = (userData.balance || 0).toFixed(2);
+            document.getElementById('total-earned').innerText = (userData.totalEarned || 0).toFixed(2);
+            document.getElementById('stat-total-earned').innerText = (userData.totalEarned || 0).toFixed(2);
+            
+            let completed = userData.completedTasks || 0;
+            let percent = Math.round((completed / 10) * 100);
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('completed-count').innerText = completed + ' completed';
+            document.getElementById('completed-percent').innerText = percent + '%';
+            document.getElementById('progress-status').innerText = '🎉 ' + completed + ' of 10 Completed';
+            document.getElementById('video-count').innerText = completed + '/10 watched';
+        }
+
+        window.watchVideoAd = async function() {
+            if(!currentUser) {
+                alert("আগে লগইন করুন!");
+                window.switchTab('profile');
+                return;
+            }
+
+            let adLink = appSettings.videoAdUrl;
+            if(!adLink || adLink.trim() === "") {
+                return alert("দুঃখিত, বর্তমানে কোনো ভিডিওর লিঙ্ক যুক্ত করা হয় নাই!");
+            }
+
+            let completed = userData.completedTasks || 0;
+            let lastTime = userData.lastVideoTime || 0;
+            let currentTime = Date.now();
+            let twentyFourHours = 24 * 60 * 60 * 1000;
+
+            if(completed >= 10) {
+                if(currentTime - lastTime < twentyFourHours) {
+                    let remainingHours = Math.ceil((twentyFourHours - (currentTime - lastTime)) / (1000 * 60 * 60));
+                    return alert(`আপনার আজকের ১০টি ভিডিও দেখা সম্পন্ন হয়েছে! পরবর্তী ভিডিও দেখার জন্য আরও প্রায় ${remainingHours} ঘণ্টা অপেক্ষা করতে হবে।`);
+                } else {
+                    completed = 0;
+                }
+            }
+
+            window.open(adLink, '_blank');
+
+            let btn = document.getElementById('btnWatchVideo');
+            btn.disabled = true;
+
+            let newWatched = completed + 1;
+            let reward = parseFloat(appSettings.videoReward) || 10.00;
+            let newBal = (userData.balance || 0) + reward;
+            let newTotal = (userData.totalEarned || 0) + reward;
+            let updateData = {
+                completedTasks: newWatched,
+                balance: newBal,
+                totalEarned: newTotal
+            };
+
+            if(newWatched >= 10) {
+                updateData.lastVideoTime = currentTime;
+            }
+
+            await update(ref(db, 'users/' + currentUser.uid), updateData);
+            
+            alert(`অভিনন্দন! ভিডিও দেখা সফল হয়েছে। অ্যাকাউন্টে ৳${reward} যোগ হয়েছে।`);
+            btn.disabled = false;
+        };
+
+        window.completeTask = async function(type, defaultReward) {
+            if(!currentUser) {
+                alert("আগে লগইন করুন!");
+                window.switchTab('profile');
+                return;
+            }
+
+            let targetUrl = "";
+            let reward = defaultReward;
+
+            if(type === 'telegram') {
+                targetUrl = appSettings.tgUrl;
+                reward = parseFloat(appSettings.tgReward) || defaultReward;
+            } else if(type === 'youtube') {
+                targetUrl = appSettings.ytUrl;
+                reward = parseFloat(appSettings.ytReward) || defaultReward;
+            } else if(type === 'facebook') {
+                targetUrl = appSettings.fbUrl;
+                reward = parseFloat(appSettings.fbReward) || defaultReward;
+            }
+
+            if(!targetUrl || targetUrl.trim() === "") {
+                return alert("দুঃখিত, বর্তমানে এই টাস্কের কোনো লিঙ্ক যুক্ত করা হয় নাই!");
+            }
+
+            window.open(targetUrl, '_blank');
+            
+            let newBal = (userData.balance || 0) + reward;
+            let newTotal = (userData.totalEarned || 0) + reward;
+
+            await update(ref(db, 'users/' + currentUser.uid), {
+                balance: newBal,
+                totalEarned: newTotal
+            });
+            
+            alert("টাস্ক সম্পন্ন হয়েছে! ব্যালেন্স আপডেট করা হয়েছে।");
+        };
+
+        window.requestWithdraw = async function() {
+            if(!currentUser) {
+                alert("আগে লগইন করুন!");
+                window.switchTab('profile');
+                return;
+            }
+            let amount = parseFloat(document.getElementById('withdrawAmount').value);
+            if(isNaN(amount) || amount < 100) return alert("ন্যূনতম ১০০ টাকা উইথড্র করতে হবে!");
+            if(amount > userData.balance) return alert("আপনার পর্যাপ্ত ব্যালেন্স নেই!");
+
+            let btn = document.getElementById('btnWithdraw');
+            btn.disabled = true;
+
+            let newBal = userData.balance - amount;
+            
+            await push(ref(db, 'withdraws'), {
+                uid: currentUser.uid,
+                email: currentUser.email,
+                phone: userData.phone || "N/A",
+                amount: amount,
+                method: document.getElementById('withdrawMethod').value,
+                status: 'pending',
+                date: new Date().toLocaleString()
+            });
+
+            await update(ref(db, 'users/' + currentUser.uid), { balance: newBal });
+            
+            document.getElementById('withdrawAmount').value = "";
+            alert("উইথড্র রিকোয়েস্ট সফলভাবে অ্যাডমিনের কাছে পাঠানো হয়েছে!");
+            btn.disabled = false;
+        };
+
+        function loadWithdrawHistory(uid) {
+            onValue(ref(db, 'withdraws'), (snapshot) => {
+                let data = snapshot.val();
+                let histDiv = document.getElementById('withdrawHistoryList');
+                histDiv.innerHTML = '';
+                let hasHistory = false;
+
+                if(data) {
+                    for(let key in data) {
+                        let w = data[key];
+                        if(w.uid === uid) {
+                            hasHistory = true;
+                            histDiv.innerHTML += `
+                                <div class="withdraw-history-item">
+                                    <div>
+                                        <b>${w.method.toUpperCase()} (${w.phone})</b><br>
+                                        <span style="color:#555;">৳ ${w.amount} - <small>${w.date || ''}</small></span>
+                                    </div>
+                                    <span class="status-${w.status}">${w.status.toUpperCase()}</span>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+                if(!hasHistory) {
+                    histDiv.innerHTML = 'কোনো উইথড্র রিকোয়েস্ট পাওয়া যায়নি।';
+                }
+            });
+        }
+
+        window.copyReferralLink = function() {
+            let copyText = document.getElementById("ref-link");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            alert("Referral Link Copied!");
+        };
+    </script>
+</body>
+</html>
