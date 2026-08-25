@@ -74,6 +74,7 @@
             background: #f3e5f5; color: #7b1fa2; border: none; padding: 8px 18px;
             border-radius: 20px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px;
         }
+        .btn-join.completed { background: #10b981 !important; color: #fff !important; cursor: not-allowed; }
 
         .menu-item {
             background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 10px;
@@ -133,7 +134,7 @@
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; padding: 20px;
         }
-        .modal-content { background: #fff; width: 100%; max-width: 400px; padding: 25px; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto; }
+        .modal-content { background: #fff; width: 100%; max-width: 400px; padding: 25px; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto; text-align: center; }
     </style>
 </head>
 <body>
@@ -220,7 +221,7 @@
                         <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="tgReward">+৳ 20.00</span>
                     </div>
                 </div>
-                <button class="btn-join" onclick="completeTask('telegram', 20)">Join <i class="fas fa-external-link-alt"></i></button>
+                <button class="btn-join" id="tgBtn" onclick="completeTask('telegram')">Join <i class="fas fa-external-link-alt"></i></button>
             </div>
 
             <div class="task-card">
@@ -231,7 +232,7 @@
                         <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="ytReward">+৳ 15.00</span>
                     </div>
                 </div>
-                <button class="btn-join" onclick="completeTask('youtube', 15)">Visit <i class="fas fa-external-link-alt"></i></button>
+                <button class="btn-join" id="ytBtn" onclick="completeTask('youtube')">Visit <i class="fas fa-external-link-alt"></i></button>
             </div>
 
             <div class="task-card">
@@ -242,7 +243,7 @@
                         <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="fbReward">+৳ 10.00</span>
                     </div>
                 </div>
-                <button class="btn-join" onclick="completeTask('facebook', 10)">Follow <i class="fas fa-external-link-alt"></i></button>
+                <button class="btn-join" id="fbBtn" onclick="completeTask('facebook')">Follow <i class="fas fa-external-link-alt"></i></button>
             </div>
         </div>
 
@@ -302,7 +303,6 @@
                     <button class="btn-submit" style="padding: 10px; font-size: 14px;" onclick="openLoginModal()">Login / Register</button>
                 </div>
                 <div id="logged-in-view" style="display: none;">
-                    <!-- Profile Picture Upload UI -->
                     <div class="profile-pic-container">
                         <img id="myProfilePic" src="https://via.placeholder.com/150" alt="Profile">
                         <label for="uploadPicInput" class="upload-label"><i class="fas fa-camera"></i></label>
@@ -340,9 +340,9 @@
     <div class="modal" id="loginModal">
         <div class="modal-content">
             <h3 style="margin-bottom: 15px;">Login to Your Account</h3>
-            <label style="font-size: 12px; font-weight: bold;">আপনার জিমেইল (Gmail)</label>
+            <label style="font-size: 12px; font-weight: bold; text-align: left; display: block;">আপনার জিমেইল (Gmail)</label>
             <input type="email" id="loginEmail" placeholder="example@gmail.com">
-            <label style="font-size: 12px; font-weight: bold;">পাসওয়ার্ড</label>
+            <label style="font-size: 12px; font-weight: bold; text-align: left; display: block;">পাসওয়ার্ড</label>
             <input type="password" id="loginPass" placeholder="আপনার পাসওয়ার্ড দিন">
             <button class="btn-submit" id="btnLogin" onclick="loginAccount()">Login</button>
             <p style="text-align: center; font-size: 12px; color: #7b1fa2; margin-top: 15px; cursor: pointer; font-weight: bold;" onclick="switchToRegister()">নতুন অ্যাকাউন্ট তৈরি করতে চান? রেজিস্টার করুন</p>
@@ -353,9 +353,9 @@
     <div class="modal" id="registerModal">
         <div class="modal-content">
             <h3 style="margin-bottom: 15px;">Create New Account</h3>
-            <label style="font-size: 12px; font-weight: bold;">আপনার জিমেইল (Gmail)</label>
+            <label style="font-size: 12px; font-weight: bold; text-align: left; display: block;">আপনার জিমেইল (Gmail)</label>
             <input type="email" id="regEmail" placeholder="example@gmail.com">
-            <label style="font-size: 12px; font-weight: bold;">কান্ট্রি ও বিকাশ/নগদ নম্বর</label>
+            <label style="font-size: 12px; font-weight: bold; text-align: left; display: block;">কান্ট্রি ও বিকাশ/নগদ নম্বর</label>
             <div class="phone-group">
                 <select id="countrySelect">
                     <option value="+880" selected>🇧🇩 +880 (Bangladesh)</option>
@@ -364,10 +364,10 @@
                 </select>
                 <input type="number" id="regPhone" placeholder="1XXXXXXXXX">
             </div>
-            <label style="font-size: 12px; font-weight: bold;">পাসওয়ার্ড দিন</label>
+            <label style="font-size: 12px; font-weight: bold; text-align: left; display: block;">পাসওয়ার্ড দিন</label>
             <input type="password" id="regPass" placeholder="Password">
 
-            <div class="pass-rules">
+            <div class="pass-rules" style="text-align: left;">
                 <div id="rule-len">❌ কমপক্ষে ৮ অক্ষরের হতে হবে</div>
                 <div id="rule-upper">❌ কমপক্ষে একটি বড় হাতের অক্ষর (A-Z)</div>
                 <div id="rule-lower">❌ কমপক্ষে একটি ছোট হাতের অক্ষর (a-z)</div>
@@ -375,10 +375,19 @@
                 <div id="rule-special">❌ কমপক্ষে একটি স্পেশাল ক্যারেক্টার (@#$%)</div>
             </div>
 
-            <label style="font-size: 12px; font-weight: bold;">পাসওয়ার্ড কনফার্ম করুন</label>
+            <label style="font-size: 12px; font-weight: bold; text-align: left; display: block;">পাসওয়ার্ড কনফার্ম করুন</label>
             <input type="password" id="regConfirmPass" placeholder="Re-enter Password">
             <button class="btn-submit" id="btnRegister" onclick="registerAccount()">Register Account</button>
             <p style="text-align: center; font-size: 12px; color: #7b1fa2; margin-top: 10px; cursor: pointer; font-weight: bold;" onclick="switchToLogin()">আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন</p>
+        </div>
+    </div>
+
+    <!-- Alert Modal for Secure Tasks -->
+    <div class="modal" id="alertModal">
+        <div class="modal-content">
+            <h3 id="alertTitle" style="margin-bottom: 10px; color: #7b1fa2;">সতর্কবাণী</h3>
+            <p id="alertMsg" style="font-size: 13px; color: #555; margin-bottom: 15px;">মেসেজ...</p>
+            <button class="btn-submit" style="padding: 8px 20px; width: auto;" onclick="closeAlertModal()">ঠিক আছে</button>
         </div>
     </div>
 
@@ -470,6 +479,15 @@
         window.openSettingsModal = () => document.getElementById('settingsModal').style.display = 'flex';
         window.closeSettingsModal = () => document.getElementById('settingsModal').style.display = 'none';
 
+        window.showAlertModal = (title, msg) => {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertMsg').innerText = msg;
+            document.getElementById('alertModal').style.display = 'flex';
+        };
+        window.closeAlertModal = () => {
+            document.getElementById('alertModal').style.display = 'none';
+        };
+
         // Password Validation UI
         const regPassInput = document.getElementById('regPass');
         if(regPassInput) {
@@ -483,7 +501,7 @@
             });
         }
 
-        // App Settings Listener
+        // App Settings Listener & Social Task UI Render
         onValue(ref(db, 'app_settings'), (snap) => {
             appSettings = snap.val() || {};
             if(appSettings.tgTitle) document.getElementById('tgTitle').innerText = appSettings.tgTitle;
@@ -492,7 +510,32 @@
             if(appSettings.ytReward) document.getElementById('ytReward').innerText = `+৳ ${appSettings.ytReward}`;
             if(appSettings.fbTitle) document.getElementById('fbTitle').innerText = appSettings.fbTitle;
             if(appSettings.fbReward) document.getElementById('fbReward').innerText = `+৳ ${appSettings.fbReward}`;
+            
+            updateSocialTaskButtons();
         });
+
+        function updateSocialTaskButtons() {
+            if(!userData) return;
+            
+            // Telegram Button State
+            if(userData.completedTgVersion && userData.completedTgVersion === appSettings.tgVersion) {
+                let btn = document.getElementById('tgBtn');
+                btn.innerText = "Completed";
+                btn.className = "btn-join completed";
+            }
+            // YouTube Button State
+            if(userData.completedYtVersion && userData.completedYtVersion === appSettings.ytVersion) {
+                let btn = document.getElementById('ytBtn');
+                btn.innerText = "Completed";
+                btn.className = "btn-join completed";
+            }
+            // Facebook Button State
+            if(userData.completedFbVersion && userData.completedFbVersion === appSettings.fbVersion) {
+                let btn = document.getElementById('fbBtn');
+                btn.innerText = "Completed";
+                btn.className = "btn-join completed";
+            }
+        }
 
         // Load Leaderboard from Firebase Users
         function loadLeaderboard() {
@@ -646,6 +689,7 @@
                     if (snapshot.exists()) {
                         userData = snapshot.val();
                         updateUI();
+                        updateSocialTaskButtons();
                         if(userData.profilePic) {
                             document.getElementById('myProfilePic').src = userData.profilePic;
                             document.getElementById('avatar-container').innerHTML = `<img src="${userData.profilePic}" alt="Avatar">`;
@@ -742,7 +786,8 @@
             btn.disabled = false;
         };
 
-        window.completeTask = async function(type, defaultReward) {
+        // --- SECURED SOCIAL TASK HANDLER (ফাঁকি রোধ ও একবারই রিওয়ার্ড দেওয়ার সিস্টেম) ---
+        window.completeTask = async function(type) {
             if(!currentUser) {
                 alert("আগে লগইন করুন!");
                 window.switchTab('profile');
@@ -750,34 +795,71 @@
             }
 
             let targetUrl = "";
-            let reward = defaultReward;
+            let reward = 0;
+            let versionKey = "";
+            let currentVersion = "";
 
             if(type === 'telegram') {
                 targetUrl = appSettings.tgUrl;
-                reward = parseFloat(appSettings.tgReward) || defaultReward;
+                reward = parseFloat(appSettings.tgReward) || 20;
+                versionKey = 'completedTgVersion';
+                currentVersion = appSettings.tgVersion || 'v1';
+                
+                if(userData.completedTgVersion === currentVersion) {
+                    return showAlertModal("দুঃখিত", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
+                }
             } else if(type === 'youtube') {
                 targetUrl = appSettings.ytUrl;
-                reward = parseFloat(appSettings.ytReward) || defaultReward;
+                reward = parseFloat(appSettings.ytReward) || 15;
+                versionKey = 'completedYtVersion';
+                currentVersion = appSettings.ytVersion || 'v1';
+
+                if(userData.completedYtVersion === currentVersion) {
+                    return showAlertModal("দুঃখিত", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
+                }
             } else if(type === 'facebook') {
                 targetUrl = appSettings.fbUrl;
-                reward = parseFloat(appSettings.fbReward) || defaultReward;
+                reward = parseFloat(appSettings.fbReward) || 10;
+                versionKey = 'completedFbVersion';
+                currentVersion = appSettings.fbVersion || 'v1';
+
+                if(userData.completedFbVersion === currentVersion) {
+                    return showAlertModal("দুঃখিত", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
+                }
             }
 
             if(!targetUrl || targetUrl.trim() === "") {
-                return alert("দুঃখিত, বর্তমানে এই টাস্কের কোনো লিঙ্ক যুক্ত করা হয় নাই!");
+                return showAlertModal("ত্রুটি", "দুঃখিত, বর্তমানে এই টাস্কের কোনো লিঙ্ক যুক্ত করা হয় নাই!");
             }
 
+            // ওপেন লিংক
             window.open(targetUrl, '_blank');
-            
-            let newBal = (userData.balance || 0) + reward;
-            let newTotal = (userData.totalEarned || 0) + reward;
 
-            await update(ref(db, 'users/' + currentUser.uid), {
-                balance: newBal,
-                totalEarned: newTotal
-            });
-            
-            alert("টাস্ক সম্পন্ন হয়েছে! ব্যালেন্স আপডেট করা হয়েছে।");
+            // ৮ সেকেন্ড কাউন্টডাউন ও ফাঁকি রোধ ভ্যালিডেশন
+            showAlertModal("যাচাই করা হচ্ছে...", "দয়া করে চ্যানেল বা পেজে জয়েন করুন। ৮ সেকেন্ড পর আপনার রিওয়ার্ড যোগ করা হবে...");
+
+            setTimeout(async () => {
+                let freshSnap = await get(ref(db, 'users/' + currentUser.uid));
+                let freshData = freshSnap.val() || {};
+
+                // ডাবল ক্লেইম আটকানোর ফায়ারবেস চেক
+                if(freshData[versionKey] === currentVersion) {
+                    showAlertModal("সতর্কবাণী", "টাস্কটি আগেই সম্পন্ন করা হয়েছে!");
+                    return;
+                }
+
+                let newBal = (freshData.balance || 0) + reward;
+                let newTotal = (freshData.totalEarned || 0) + reward;
+
+                let updates = {};
+                updates['balance'] = newBal;
+                updates['totalEarned'] = newTotal;
+                updates[versionKey] = currentVersion;
+
+                await update(ref(db, 'users/' + currentUser.uid), updates);
+                showAlertModal("অভিনন্দন!", `টাস্ক সফলভাবে সম্পন্ন হয়েছে! আপনার একাউন্টে ৳ ${reward} যোগ করা হয়েছে।`);
+                updateSocialTaskButtons();
+            }, 8000); // ৮ সেকেন্ড সময় যাতে ইউজার ফাঁকি দিয়ে সাথে সাথে ব্যাক করতে না পারে
         };
 
         window.requestWithdraw = async function() {
@@ -831,7 +913,7 @@
                                         <span style="color:#555;">৳ ${w.amount} - <small>${w.date || ''}</small></span>
                                     </div>
                                     <span class="status-${w.status}">${w.status.toUpperCase()}</span>
-                                </div>
+                               -</div>
                             `;
                         }
                     }
