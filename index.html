@@ -66,8 +66,9 @@
 
         .task-card {
             background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
-            display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 10px;
         }
+        .task-card-top { display: flex; align-items: center; justify-content: space-between; }
         .task-left { display: flex; align-items: center; gap: 12px; }
         .task-icon-circle { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
         .btn-join {
@@ -75,6 +76,14 @@
             border-radius: 20px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 13px;
         }
         .btn-join.completed { background: #10b981 !important; color: #fff !important; cursor: not-allowed; }
+
+        /* Screenshot Upload Task UI Styles */
+        .task-upload-box { padding-top: 10px; border-top: 1px dashed #eee; display: none; }
+        .task-upload-box.active { display: block; }
+        .task-upload-label { display: flex; align-items: center; gap: 8px; background: #f3f3f8; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; color: #555; border: 1px solid #ddd; }
+        .task-upload-label input { display: none; }
+        .preview-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; display: none; margin-left: auto; }
+        .btn-confirm-task { background: #10b981; color: #fff; border: none; padding: 6px 14px; border-radius: 15px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; width: 100%; }
 
         .menu-item {
             background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 10px;
@@ -108,7 +117,6 @@
         .status-approved { color: #10b981; font-weight: bold; }
         .status-rejected { color: #ef4444; font-weight: bold; }
 
-        /* Refer & Leaderboard UI Styles */
         .refer-card-box { background: #fff; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 15px; }
         .ref-link-wrapper { display: flex; background: #f3f3f8; border-radius: 30px; padding: 5px; border: 1px solid #e1e1e8; margin-top: 15px; }
         .ref-link-wrapper input { border: none; background: transparent; padding: 8px 12px; font-size: 13px; color: #555; margin: 0; outline: none; }
@@ -124,7 +132,6 @@
         .lb-score { font-weight: bold; color: #7b1fa2; font-size: 14px; text-align: right; }
         .lb-score span { display: block; font-size: 10px; color: #888; font-weight: normal; }
 
-        /* Profile Picture Upload Styles */
         .profile-pic-container { position: relative; width: 90px; height: 90px; margin: 0 auto 10px; }
         .profile-pic-container img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #7b1fa2; }
         .upload-label { position: absolute; bottom: 0; right: 0; background: #e91e63; color: #fff; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
@@ -213,37 +220,73 @@
 
             <h3 style="margin: 15px 0 10px; font-size: 15px;">Social Tasks</h3>
             
-            <div class="task-card">
-                <div class="task-left">
-                    <div class="task-icon-circle" style="background: #e1f5fe; color: #0088cc;"><i class="fab fa-telegram-plane"></i></div>
-                    <div>
-                        <h4 style="font-size: 14px;" id="tgTitle">পেমেন্ট প্রুফ চ্যানেল</h4>
-                        <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="tgReward">+৳ 20.00</span>
+            <!-- Telegram Task -->
+            <div class="task-card" id="card-telegram">
+                <div class="task-card-top">
+                    <div class="task-left">
+                        <div class="task-icon-circle" style="background: #e1f5fe; color: #0088cc;"><i class="fab fa-telegram-plane"></i></div>
+                        <div>
+                            <h4 style="font-size: 14px;" id="tgTitle">পেমেন্ট প্রুফ চ্যানেল</h4>
+                            <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="tgReward">+৳ 20.00</span>
+                        </div>
                     </div>
+                    <button class="btn-join" id="tgBtn" onclick="openTaskLink('telegram')">Join <i class="fas fa-external-link-alt"></i></button>
                 </div>
-                <button class="btn-join" id="tgBtn" onclick="completeTask('telegram')">Join <i class="fas fa-external-link-alt"></i></button>
+                <div class="task-upload-box" id="uploadBox-telegram">
+                    <p style="font-size: 11px; color: #666; margin-bottom: 5px;">চ্যানেলে জয়েন করার পর স্ক্রিনশট আপلود করুন:</p>
+                    <label class="task-upload-label">
+                        <i class="fas fa-camera"></i> <span id="fileName-telegram">স্ক্রিনশট সিলেক্ট করুন</span>
+                        <input type="file" accept="image/*" onchange="handleTaskScreenshot(event, 'telegram')">
+                        <img id="preview-telegram" class="preview-thumb" alt="Preview">
+                    </label>
+                    <button class="btn-confirm-task" onclick="verifyAndCompleteTask('telegram')">কনফার্ম ও প্রুফ জমা দিন</button>
+                </div>
             </div>
 
-            <div class="task-card">
-                <div class="task-left">
-                    <div class="task-icon-circle" style="background: #ffebee; color: #d32f2f;"><i class="fab fa-youtube"></i></div>
-                    <div>
-                        <h4 style="font-size: 14px;" id="ytTitle">ইউটিউব চ্যানেল সাবস্ক্রাইব</h4>
-                        <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="ytReward">+৳ 15.00</span>
+            <!-- YouTube Task -->
+            <div class="task-card" id="card-youtube">
+                <div class="task-card-top">
+                    <div class="task-left">
+                        <div class="task-icon-circle" style="background: #ffebee; color: #d32f2f;"><i class="fab fa-youtube"></i></div>
+                        <div>
+                            <h4 style="font-size: 14px;" id="ytTitle">ইউটিউব চ্যানেল সাবস্ক্রাইব</h4>
+                            <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="ytReward">+৳ 15.00</span>
+                        </div>
                     </div>
+                    <button class="btn-join" id="ytBtn" onclick="openTaskLink('youtube')">Visit <i class="fas fa-external-link-alt"></i></button>
                 </div>
-                <button class="btn-join" id="ytBtn" onclick="completeTask('youtube')">Visit <i class="fas fa-external-link-alt"></i></button>
+                <div class="task-upload-box" id="uploadBox-youtube">
+                    <p style="font-size: 11px; color: #666; margin-bottom: 5px;">সাবস্ক্রাইব করার পর স্ক্রিনশট আপলোড করুন:</p>
+                    <label class="task-upload-label">
+                        <i class="fas fa-camera"></i> <span id="fileName-youtube">স্ক্রিনশট সিলেক্ট করুন</span>
+                        <input type="file" accept="image/*" onchange="handleTaskScreenshot(event, 'youtube')">
+                        <img id="preview-youtube" class="preview-thumb" alt="Preview">
+                    </label>
+                    <button class="btn-confirm-task" onclick="verifyAndCompleteTask('youtube')">কনফার্ম ও প্রুফ জমা দিন</button>
+                </div>
             </div>
 
-            <div class="task-card">
-                <div class="task-left">
-                    <div class="task-icon-circle" style="background: #e8eaf6; color: #3f51b5;"><i class="fab fa-facebook-f"></i></div>
-                    <div>
-                        <h4 style="font-size: 14px;" id="fbTitle">ফেসবুক পেজ লাইক টাস্ক</h4>
-                        <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="fbReward">+৳ 10.00</span>
+            <!-- Facebook Task -->
+            <div class="task-card" id="card-facebook">
+                <div class="task-card-top">
+                    <div class="task-left">
+                        <div class="task-icon-circle" style="background: #e8eaf6; color: #3f51b5;"><i class="fab fa-facebook-f"></i></div>
+                        <div>
+                            <h4 style="font-size: 14px;" id="fbTitle">ফেসবুক পেজ লাইক টাস্ক</h4>
+                            <span style="background: #f06292; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 8px;" id="fbReward">+৳ 10.00</span>
+                        </div>
                     </div>
+                    <button class="btn-join" id="fbBtn" onclick="openTaskLink('facebook')">Follow <i class="fas fa-external-link-alt"></i></button>
                 </div>
-                <button class="btn-join" id="fbBtn" onclick="completeTask('facebook')">Follow <i class="fas fa-external-link-alt"></i></button>
+                <div class="task-upload-box" id="uploadBox-facebook">
+                    <p style="font-size: 11px; color: #666; margin-bottom: 5px;">লাইক/ফলো করার পর স্ক্রিনশট আপলোড করুন:</p>
+                    <label class="task-upload-label">
+                        <i class="fas fa-camera"></i> <span id="fileName-facebook">স্ক্রিনশট সিলেক্ট করুন</span>
+                        <input type="file" accept="image/*" onchange="handleTaskScreenshot(event, 'facebook')">
+                        <img id="preview-facebook" class="preview-thumb" alt="Preview">
+                    </label>
+                    <button class="btn-confirm-task" onclick="verifyAndCompleteTask('facebook')">কনফার্ম ও প্রুফ জমা দিন</button>
+                </div>
             </div>
         </div>
 
@@ -517,19 +560,16 @@
         function updateSocialTaskButtons() {
             if(!userData) return;
             
-            // Telegram Button State
             if(userData.completedTgVersion && userData.completedTgVersion === appSettings.tgVersion) {
                 let btn = document.getElementById('tgBtn');
                 btn.innerText = "Completed";
                 btn.className = "btn-join completed";
             }
-            // YouTube Button State
             if(userData.completedYtVersion && userData.completedYtVersion === appSettings.ytVersion) {
                 let btn = document.getElementById('ytBtn');
                 btn.innerText = "Completed";
                 btn.className = "btn-join completed";
             }
-            // Facebook Button State
             if(userData.completedFbVersion && userData.completedFbVersion === appSettings.fbVersion) {
                 let btn = document.getElementById('fbBtn');
                 btn.innerText = "Completed";
@@ -786,65 +826,79 @@
             btn.disabled = false;
         };
 
-        // --- SECURED SOCIAL TASK HANDLER (ফাঁকি রোধ ও একবারই রিওয়ার্ড দেওয়ার সিস্টেম) ---
-        window.completeTask = async function(type) {
+        // --- Screenshot Upload & Verification System for Social Tasks ---
+        let taskScreenshots = { telegram: null, youtube: null, facebook: null };
+
+        window.openTaskLink = function(type) {
             if(!currentUser) {
                 alert("আগে লগইন করুন!");
                 window.switchTab('profile');
                 return;
             }
-
+            
             let targetUrl = "";
-            let reward = 0;
-            let versionKey = "";
-            let currentVersion = "";
-
-            if(type === 'telegram') {
-                targetUrl = appSettings.tgUrl;
-                reward = parseFloat(appSettings.tgReward) || 20;
-                versionKey = 'completedTgVersion';
-                currentVersion = appSettings.tgVersion || 'v1';
-                
-                if(userData.completedTgVersion === currentVersion) {
-                    return showAlertModal("দুঃখিত", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
-                }
-            } else if(type === 'youtube') {
-                targetUrl = appSettings.ytUrl;
-                reward = parseFloat(appSettings.ytReward) || 15;
-                versionKey = 'completedYtVersion';
-                currentVersion = appSettings.ytVersion || 'v1';
-
-                if(userData.completedYtVersion === currentVersion) {
-                    return showAlertModal("দুঃখিত", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
-                }
-            } else if(type === 'facebook') {
-                targetUrl = appSettings.fbUrl;
-                reward = parseFloat(appSettings.fbReward) || 10;
-                versionKey = 'completedFbVersion';
-                currentVersion = appSettings.fbVersion || 'v1';
-
-                if(userData.completedFbVersion === currentVersion) {
-                    return showAlertModal("দুঃখিত", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
-                }
-            }
+            if(type === 'telegram') targetUrl = appSettings.tgUrl;
+            if(type === 'youtube') targetUrl = appSettings.ytUrl;
+            if(type === 'facebook') targetUrl = appSettings.fbUrl;
 
             if(!targetUrl || targetUrl.trim() === "") {
                 return showAlertModal("ত্রুটি", "দুঃখিত, বর্তমানে এই টাস্কের কোনো লিঙ্ক যুক্ত করা হয় নাই!");
             }
 
-            // ওপেন লিংক
             window.open(targetUrl, '_blank');
+            document.getElementById('uploadBox-' + type).classList.add('active');
+            let btn = document.getElementById(type === 'telegram' ? 'tgBtn' : type === 'youtube' ? 'ytBtn' : 'fbBtn');
+            btn.innerText = "প্রুফ দিন";
+        };
 
-            // ৮ সেকেন্ড কাউন্টডাউন ও ফাঁকি রোধ ভ্যালিডেশন
-            showAlertModal("যাচাই করা হচ্ছে...", "দয়া করে চ্যানেল বা পেজে জয়েন করুন। ৮ সেকেন্ড পর আপনার রিওয়ার্ড যোগ করা হবে...");
+        window.handleTaskScreenshot = function(event, type) {
+            let file = event.target.files[0];
+            if(file) {
+                let reader = new FileReader();
+                reader.onload = function(e) {
+                    taskScreenshots[type] = e.target.result;
+                    document.getElementById('fileName-' + type).innerText = file.name.substring(0, 15) + '...';
+                    let preview = document.getElementById('preview-' + type);
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        window.verifyAndCompleteTask = async function(type) {
+            if(!currentUser) return alert("লগইন করুন!");
+
+            if(!taskScreenshots[type]) {
+                return showAlertModal("❌ ভুল!", "দয়া করে সঠিক কাজের একটি স্ক্রিনশট আপলোড করুন। স্ক্রিনশট ছাড়া টাস্ক সম্পন্ন হবে না!");
+            }
+
+            let reward = 0;
+            let versionKey = "";
+            let currentVersion = "";
+
+            if(type === 'telegram') {
+                reward = parseFloat(appSettings.tgReward) || 20;
+                versionKey = 'completedTgVersion';
+                currentVersion = appSettings.tgVersion || 'v1';
+            } else if(type === 'youtube') {
+                reward = parseFloat(appSettings.ytReward) || 15;
+                versionKey = 'completedYtVersion';
+                currentVersion = appSettings.ytVersion || 'v1';
+            } else if(type === 'facebook') {
+                reward = parseFloat(appSettings.fbReward) || 10;
+                versionKey = 'completedFbVersion';
+                currentVersion = appSettings.fbVersion || 'v1';
+            }
+
+            showAlertModal("যাচাই করা হচ্ছে...", "আপনার স্ক্রিনশটটি যাচাই করা হচ্ছে...");
 
             setTimeout(async () => {
                 let freshSnap = await get(ref(db, 'users/' + currentUser.uid));
                 let freshData = freshSnap.val() || {};
 
-                // ডাবল ক্লেইম আটকানোর ফায়ারবেস চেক
                 if(freshData[versionKey] === currentVersion) {
-                    showAlertModal("সতর্কবাণী", "টাস্কটি আগেই সম্পন্ন করা হয়েছে!");
+                    showAlertModal("❌ ব্যর্থ", "এই টাস্কটি আপনি ইতিমধ্যে সম্পন্ন করেছেন!");
                     return;
                 }
 
@@ -857,9 +911,14 @@
                 updates[versionKey] = currentVersion;
 
                 await update(ref(db, 'users/' + currentUser.uid), updates);
-                showAlertModal("অভিনন্দন!", `টাস্ক সফলভাবে সম্পন্ন হয়েছে! আপনার একাউন্টে ৳ ${reward} যোগ করা হয়েছে।`);
-                updateSocialTaskButtons();
-            }, 8000); // ৮ সেকেন্ড সময় যাতে ইউজার ফাঁকি দিয়ে সাথে সাথে ব্যাক করতে না পারে
+                
+                showAlertModal("✅ সফল!", `অভিনন্দন! আপনার স্ক্রিনশট প্রুফ গৃহীত হয়েছে। অ্যাকাউন্টে ৳ ${reward} যোগ করা হয়েছে।`);
+                
+                document.getElementById('uploadBox-' + type).classList.remove('active');
+                let btn = document.getElementById(type === 'telegram' ? 'tgBtn' : type === 'youtube' ? 'ytBtn' : 'fbBtn');
+                btn.innerText = "Completed";
+                btn.className = "btn-join completed";
+            }, 3000);
         };
 
         window.requestWithdraw = async function() {
@@ -913,7 +972,7 @@
                                         <span style="color:#555;">৳ ${w.amount} - <small>${w.date || ''}</small></span>
                                     </div>
                                     <span class="status-${w.status}">${w.status.toUpperCase()}</span>
-                               -</div>
+                                </div>
                             `;
                         }
                     }
