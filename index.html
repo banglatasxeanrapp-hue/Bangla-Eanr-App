@@ -18,7 +18,9 @@
             position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.25);
             width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center;
             justify-content: center; font-weight: bold; font-size: 16px; border: 1px solid rgba(255,255,255,0.4);
+            overflow: hidden; object-fit: cover;
         }
+        .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .sub-text { font-size: 12px; opacity: 0.9; }
         .balance-amount { font-size: 34px; font-weight: bold; margin: 4px 0; }
         .total-earned-text { font-size: 12px; opacity: 0.85; }
@@ -105,6 +107,28 @@
         .status-approved { color: #10b981; font-weight: bold; }
         .status-rejected { color: #ef4444; font-weight: bold; }
 
+        /* Refer & Leaderboard UI Styles */
+        .refer-card-box { background: #fff; border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 15px; }
+        .ref-link-wrapper { display: flex; background: #f3f3f8; border-radius: 30px; padding: 5px; border: 1px solid #e1e1e8; margin-top: 15px; }
+        .ref-link-wrapper input { border: none; background: transparent; padding: 8px 12px; font-size: 13px; color: #555; margin: 0; outline: none; }
+        .ref-link-wrapper button { background: #7b1fa2; color: #fff; border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 5px; }
+        
+        .leaderboard-container { background: #fff; border-radius: 20px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-top: 15px; }
+        .lb-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; background: #fafafc; border: 1px solid #f0f0f5; }
+        .lb-rank { width: 30px; font-weight: bold; font-size: 14px; color: #555; text-align: center; }
+        .lb-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; margin-right: 12px; border: 2px solid #7b1fa2; }
+        .lb-info { flex: 1; }
+        .lb-name { font-weight: bold; font-size: 14px; color: #333; }
+        .lb-sub { font-size: 11px; color: #888; }
+        .lb-score { font-weight: bold; color: #7b1fa2; font-size: 14px; text-align: right; }
+        .lb-score span { display: block; font-size: 10px; color: #888; font-weight: normal; }
+
+        /* Profile Picture Upload Styles */
+        .profile-pic-container { position: relative; width: 90px; height: 90px; margin: 0 auto 10px; }
+        .profile-pic-container img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #7b1fa2; }
+        .upload-label { position: absolute; bottom: 0; right: 0; background: #e91e63; color: #fff; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        #uploadPicInput { display: none; }
+
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; padding: 20px;
@@ -115,7 +139,7 @@
 <body>
 
     <div class="header-card">
-        <div class="user-avatar" id="avatar-initial">G</div>
+        <div class="user-avatar" id="avatar-container"><span id="avatar-initial">G</span></div>
         <div class="sub-text" id="welcome-text">Welcome, Guest 👋</div>
         <h2 style="font-size: 18px; font-weight: 600;" id="profile-name">Not Logged In</h2>
         <div class="sub-text" style="margin-top: 10px;">TOTAL BALANCE</div>
@@ -224,12 +248,23 @@
 
         <!-- REFER PAGE -->
         <div id="refer" class="page">
-            <div style="background: #fff; border-radius: 16px; padding: 20px; text-align: center;">
+            <div class="refer-card-box">
                 <i class="fas fa-users" style="font-size: 40px; color: #7b1fa2; margin-bottom: 10px;"></i>
-                <h3>Invite & Earn</h3>
-                <p style="font-size: 12px; color: #666; margin: 8px 0 15px;">Get ৳ 50.00 for every friend who joins</p>
-                <input type="text" id="ref-link" value="Please login first" readonly>
-                <button class="btn-submit" onclick="copyReferralLink()">Copy Link</button>
+                <h3 style="font-size: 18px;">Invite & Earn</h3>
+                <p style="font-size: 12px; color: #666; margin: 5px 0 10px;">Get ৳ 50.00 for every friend who joins</p>
+                <div class="ref-link-wrapper">
+                    <input type="text" id="ref-link" value="Please login first" readonly>
+                    <button onclick="copyReferralLink()"><i class="fas fa-copy"></i></button>
+                </div>
+            </div>
+
+            <div class="leaderboard-container">
+                <h3 style="font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-trophy" style="color: #ff9800;"></i> Leaderboard (Top Referrers)
+                </h3>
+                <div id="leaderboardList">
+                    <p style="font-size: 12px; color: #888; text-align: center; padding: 10px;">লোড হচ্ছে...</p>
+                </div>
             </div>
         </div>
 
@@ -251,7 +286,6 @@
                 <button class="btn-submit" id="btnWithdraw" onclick="requestWithdraw()">Request Payout</button>
             </div>
 
-            <!-- Withdraw History Section -->
             <div style="background: #fff; border-radius: 16px; padding: 20px;">
                 <h3 style="font-size: 15px; margin-bottom: 12px;"><i class="fas fa-history"></i> উইথড্র হিস্টরি</h3>
                 <div id="withdrawHistoryList" style="font-size: 12px; color: #666;">কোনো উইথড্র রিকোয়েস্ট নেই।</div>
@@ -268,6 +302,13 @@
                     <button class="btn-submit" style="padding: 10px; font-size: 14px;" onclick="openLoginModal()">Login / Register</button>
                 </div>
                 <div id="logged-in-view" style="display: none;">
+                    <!-- Profile Picture Upload UI -->
+                    <div class="profile-pic-container">
+                        <img id="myProfilePic" src="https://via.placeholder.com/150" alt="Profile">
+                        <label for="uploadPicInput" class="upload-label"><i class="fas fa-camera"></i></label>
+                        <input type="file" id="uploadPicInput" accept="image/*" onchange="uploadProfilePicture(event)">
+                    </div>
+
                     <h3 style="color: #7b1fa2;" id="profile-display-name">User Name</h3>
                     <p style="font-size: 12px; color: #777;" id="profile-display-email">email@gmail.com</p>
                     <p style="font-size: 12px; color: #777;" id="profile-display-number">Number: --</p>
@@ -368,7 +409,7 @@
         <div class="nav-item" onclick="switchTab('profile')"><i class="fas fa-user"></i>Profile</div>
     </div>
 
-    <!-- All JavaScript Code combined in global scope to ensure buttons work -->
+    <!-- Firebase & Application Script -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
@@ -389,10 +430,10 @@
         const db = getDatabase(app);
 
         let currentUser = null;
-        let userData = { balance: 0, totalEarned: 0, completedTasks: 0, phone: "", lastVideoTime: 0 };
+        let userData = { balance: 0, totalEarned: 0, completedTasks: 0, phone: "", lastVideoTime: 0, referralCount: 0 };
         let appSettings = {};
 
-        // Global Navigation Function Assigned to Window
+        // Navigation
         window.switchTab = function(tabId) {
             const pages = document.querySelectorAll('.page');
             pages.forEach(page => page.classList.remove('active'));
@@ -429,7 +470,7 @@
         window.openSettingsModal = () => document.getElementById('settingsModal').style.display = 'flex';
         window.closeSettingsModal = () => document.getElementById('settingsModal').style.display = 'none';
 
-        // Password Validation Rules Real-time UI
+        // Password Validation UI
         const regPassInput = document.getElementById('regPass');
         if(regPassInput) {
             regPassInput.addEventListener('input', function() {
@@ -453,6 +494,73 @@
             if(appSettings.fbReward) document.getElementById('fbReward').innerText = `+৳ ${appSettings.fbReward}`;
         });
 
+        // Load Leaderboard from Firebase Users
+        function loadLeaderboard() {
+            onValue(ref(db, 'users'), (snapshot) => {
+                let usersData = snapshot.val();
+                let lbList = document.getElementById('leaderboardList');
+                lbList.innerHTML = '';
+
+                if(!usersData) {
+                    lbList.innerHTML = '<p style="font-size: 12px; color: #888; text-align: center; padding: 10px;">কোনো ডাটা পাওয়া যায়নি</p>';
+                    return;
+                }
+
+                let usersArray = [];
+                for(let uid in usersData) {
+                    let u = usersData[uid];
+                    let name = u.email ? u.email.split('@')[0] : "User";
+                    let refCount = u.referralCount || 0;
+                    let pic = u.profilePic || "https://via.placeholder.com/150";
+                    usersArray.push({ name, refCount, pic });
+                }
+
+                usersArray.sort((a, b) => b.refCount - a.refCount);
+
+                let rank = 1;
+                usersArray.forEach(user => {
+                    let medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                    lbList.innerHTML += `
+                        <div class="lb-item">
+                            <div class="lb-rank">${medal}</div>
+                            <img src="${user.pic}" class="lb-img" alt="User">
+                            <div class="lb-info">
+                                <div class="lb-name">${user.name}</div>
+                                <div class="lb-sub">Active Member</div>
+                            </div>
+                            <div class="lb-score">
+                                ${user.refCount}
+                                <span>Referrals</span>
+                            </div>
+                        </div>
+                    `;
+                    rank++;
+                });
+            });
+        }
+        loadLeaderboard();
+
+        // Profile Picture Upload Handler
+        window.uploadProfilePicture = function(event) {
+            let file = event.target.files[0];
+            if(file && currentUser) {
+                let reader = new FileReader();
+                reader.onload = async function(e) {
+                    let base64Img = e.target.result;
+                    document.getElementById('myProfilePic').src = base64Img;
+                    document.getElementById('avatar-container').innerHTML = `<img src="${base64Img}" alt="Avatar">`;
+                    
+                    await update(ref(db, 'users/' + currentUser.uid), {
+                        profilePic: base64Img
+                    });
+                    alert("প্রোফাইল ছবি সফলভাবে আপডেট করা হয়েছে!");
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert("প্রথমে লগইন করুন!");
+            }
+        };
+
         window.registerAccount = async function() {
             let email = document.getElementById('regEmail').value.trim();
             let country = document.getElementById('countrySelect').value;
@@ -475,6 +583,15 @@
                 let urlParams = new URLSearchParams(window.location.search);
                 let refParam = urlParams.get('ref') || '';
 
+                if(refParam && refParam !== user.uid) {
+                    let refUserRef = ref(db, 'users/' + refParam);
+                    let refSnap = await get(refUserRef);
+                    if(refSnap.exists()) {
+                        let currentRefs = refSnap.val().referralCount || 0;
+                        await update(refUserRef, { referralCount: currentRefs + 1 });
+                    }
+                }
+
                 await set(ref(db, 'users/' + user.uid), {
                     email: email,
                     phone: country + phone,
@@ -482,7 +599,9 @@
                     totalEarned: 0.00,
                     completedTasks: 0,
                     lastVideoTime: 0,
-                    referredBy: refParam
+                    referralCount: 0,
+                    referredBy: refParam,
+                    profilePic: "https://via.placeholder.com/150"
                 });
 
                 alert("রেজিস্ট্রেশন সফল হয়েছে!");
@@ -527,6 +646,10 @@
                     if (snapshot.exists()) {
                         userData = snapshot.val();
                         updateUI();
+                        if(userData.profilePic) {
+                            document.getElementById('myProfilePic').src = userData.profilePic;
+                            document.getElementById('avatar-container').innerHTML = `<img src="${userData.profilePic}" alt="Avatar">`;
+                        }
                     }
                 });
 
@@ -536,7 +659,6 @@
                 document.getElementById('profile-display-name').innerText = username;
                 document.getElementById('profile-display-email').innerText = user.email;
                 document.getElementById('profile-display-number').innerText = "Number: " + (userData.phone || "--");
-                document.getElementById('avatar-initial').innerText = username.charAt(0).toUpperCase();
                 document.getElementById('ref-link').value = window.location.origin + window.location.pathname + "?ref=" + user.uid;
 
                 document.getElementById('logged-out-view').style.display = 'none';
@@ -545,10 +667,11 @@
                 loadWithdrawHistory(user.uid);
             } else {
                 currentUser = null;
-                userData = { balance: 0, totalEarned: 0, completedTasks: 0, phone: "", lastVideoTime: 0 };
+                userData = { balance: 0, totalEarned: 0, completedTasks: 0, phone: "", lastVideoTime: 0, referralCount: 0 };
                 updateUI();
                 document.getElementById('logged-in-view').style.display = 'none';
                 document.getElementById('logged-out-view').style.display = 'block';
+                document.getElementById('avatar-container').innerHTML = `<span id="avatar-initial">G</span>`;
                 document.getElementById('withdrawHistoryList').innerHTML = 'লগইন করার পর উইথড্র হিস্টরি দেখতে পাবেন।';
             }
         });
@@ -557,6 +680,7 @@
             document.getElementById('balance').innerText = (userData.balance || 0).toFixed(2);
             document.getElementById('total-earned').innerText = (userData.totalEarned || 0).toFixed(2);
             document.getElementById('stat-total-earned').innerText = (userData.totalEarned || 0).toFixed(2);
+            document.getElementById('total-referrals').innerText = userData.referralCount || 0;
             
             let completed = userData.completedTasks || 0;
             let percent = Math.round((completed / 10) * 100);
